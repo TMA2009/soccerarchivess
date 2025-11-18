@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mini Haxball - 2 Jugadores + Powerups</title>
+<style>
+  :root{ --bg:#0b6623; --field:#0fa84b; --line:#ffffffaa; --panel:#0b2f1a }
+  html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Arial;color:#e9f5ee}
+  body{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 20% 10%, #063, #012);} 
+  .wrap{width:1000px;max-width:98vw;background:linear-gradient(180deg,#083,#031);border-radius:12px;padding:12px;box-shadow:0 10px 40px #0008}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  h1{font-size:18px;margin:0}
+  .controls{font-size:13px;opacity:.9}
+  .game{display:flex;gap:12px}
+  canvas{background:var(--field);border-radius:8px;display:block;border:6px solid rgba(255,255,255,0.06)}
+  .sidebar{width:260px;min-width:200px;color:#dff9dc}
+  .card{background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.02));padding:10px;border-radius:8px;margin-bottom:10px}
+  .score{font-size:22px;font-weight:700;display:flex;justify-content:space-between}
+  .powerup{display:flex;gap:6px;align-items:center}
+  .powerup .dot{width:12px;height:12px;border-radius:3px;background:#fff6;border:2px solid #fff6}
+  .powerup.active{filter:brightness(1.3) saturate(1.2)}
+  button{background:#0b8a3a;border:none;color:white;padding:8px 10px;border-radius:6px;cursor:pointer}
+  small{opacity:.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Mini Haxball — 2 jugadores local + Powerups</h1>
+    <div class="controls">Jugador 1: <b>WASD</b> • Jugador 2: <b>Flechas</b> • Pausa: <b>P</b></div>
+  </header>
+  <div class="game">
+    <canvas id="c" width="760" height="440"></canvas>
+    <div class="sidebar">
+      <div class="card">
+        <div class="score"><span id="s1">0</span><span>—</span><span id="s2">0</span></div>
+        <div style="margin-top:6px"><small>Goles para ganar: <span id="goalLimit">5</span></small></div>
+        <div style="margin-top:8px;display:flex;gap:8px"><button id="btnRestart">Reiniciar</button><button id="btnNew">Nueva Partida</button></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700">Powerups activos</div>
+        <div id="activeList" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700">Info</div>
+        <p style="margin:6px 0">Powerups aparecen aleatoriamente. Tócalos para activarlos. Duración limitada.</p>
+        <ul style="margin:6px 0 0 18px;font-size:14px">
+          <li>Velocidad: aumento temporal de velocidad</li>
+          <li>Congelar: inmoviliza al rival 2s</li>
+          <li>Ball+ : pelota más grande por 4s</li>
+          <li>Invencible: no puedes ser empujado 3s</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// --- CONFIG ---
+const CONFIG = {
+  width: 760, height: 440,
+  fpsLimit: 60,
+  playerRadius: 16,
+  ballRadius: 10,
+  maxScore: 5,
+  powerupSpawnInterval: 4000, // ms between spawn attempts
+  powerupLifetime: 12000, // how long a spawned powerup stays
+}
+
+// --- UTIL ---
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function rnd(a,b){return Math.random()*(b-a)+a}
+function dist(ax,ay,bx,by){const dx=ax-bx,dy=ay-by;return Math.hypot(dx,dy)}
+
+// --- CANVAS ---
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+canvas.width = CONFIG.width; canvas.height = CONFIG.height;
+
+// --- GAME STATE ---
+let running = true;
+let lastTime = 0;
+let scores = [0,0];
+let goalLimit = CONFIG.maxScore;
+document.getElementById('goalLimit').textContent = goalLimit;
+
+// Players: pos, vel, keys, color, controls
+class Player{
+  constructor(x,y,color,upKey,leftKey,rightKey,downKey){
+    this.x=x;this.y=y;this.vx=0;this.vy=0;this.color=color;this.radius=CONFIG.playerRadius;this.baseSpeed=170;this.speedMult=1;this.canMove=true;
+    this.keys={up:upKey,left:leftKey,right:rightKey,down:downKey};
+    this.input={up:0,left:0,right:0,down:0};
+    this.powerTimers = {}; // active powerups with end timestamps
+    this.name = color==='blue'? '1':'2';
+  }
+  applyInput(dt){ if(!this.canMove) return; let ax=0,ay=0; if(this.input.left) ax-=1; if(this.input.right) ax+=1; if(this.input.up) ay-=1; if(this.input.down) ay+=1; const len = Math.hypot(ax,ay)||1; ax/=len; ay/=len; const sp = this.baseSpeed * this.speedMult; this.vx = ax*sp; this.vy = ay*sp; this.x += this.vx * dt; this.y += this.vy * dt; // bounds
+    this.x = clamp(this.x, this.radius, CONFIG.width-this.radius);
+    this.y = clamp(this.y, this.radius, CONFIG.height-this.radius);
+  }
+}
+
+let players = [ new Player(100, CONFIG.height/2, 'blue','KeyW','KeyA','KeyD','KeyS'), new Player(CONFIG.width-100, CONFIG.height/2, 'red','ArrowUp','ArrowLeft','ArrowRight','ArrowDown') ];
+
+// Ball
+let ball = { x: CONFIG.width/2, y: CONFIG.height/2, vx:0, vy:0, radius: CONFIG.ballRadius, mass: 0.6 };
+
+// Powerups
+const POWER_TYPES = ['speed','freeze','bigball','invincible'];
+let powerups = []; // {x,y,type,spawnAt,expiresAt}
+let activeEffects = []; // global for UI convenience
+
+function spawnPowerup(){
+  if(powerups.length>3) return; // limit simultaneous
+  const margin = 60;
+  const x = rnd(margin, CONFIG.width-margin);
+  const y = rnd(margin, CONFIG.height-margin);
+  const type = POWER_TYPES[Math.floor(Math.random()*POWER_TYPES.length)];
+  const now = performance.now();
+  powerups.push({x,y,type,spawnAt:now,expiresAt:now+CONFIG.powerupLifetime});
+}
+
+// Input handling
+const keyState = {};
+window.addEventListener('keydown', e=>{ keyState[e.code]=true; if(e.code==='KeyP') running=!running; updateInputs(); });
+window.addEventListener('keyup', e=>{ keyState[e.code]=false; updateInputs(); });
+function updateInputs(){ players.forEach(p=>{
+  p.input.up = !!keyState[p.keys.up];
+  p.input.left = !!keyState[p.keys.left];
+  p.input.right = !!keyState[p.keys.right];
+  p.input.down = !!keyState[p.keys.down];
+})}
+
+// Physics helpers
+function resolveCircleCollision(a,b){
+  const dx=b.x-a.x, dy=b.y-a.y; const d=Math.hypot(dx,dy)||0.0001; const overlap = a.radius + b.radius - d; if(overlap<=0) return false;
+  const nx = dx/d, ny = dy/d;
+  const totalMass = (a.mass||1) + (b.mass||1);
+  // push apart proportionally
+  const push = overlap + 0.5;
+  const axPush = -nx * push * ((b.mass||1)/totalMass);
+  const ayPush = -ny * push * ((b.mass||1)/totalMass);
+  const bxPush = nx * push * ((a.mass||1)/totalMass);
+  const byPush = ny * push * ((a.mass||1)/totalMass);
+  a.x += axPush; a.y += ayPush; b.x += bxPush; b.y += byPush;
+  // simple elastic velocity exchange
+  const relvx = b.vx - a.vx; const relvy = b.vy - a.vy; const vn = relvx*nx + relvy*ny; if(vn>0) return true; // moving apart
+  const restitution = 0.85;
+  const impulse = -(1+restitution)*vn / (1/(a.mass||1) + 1/(b.mass||1));
+  const ix = impulse * nx; const iy = impulse * ny;
+  a.vx -= ix/(a.mass||1); a.vy -= iy/(a.mass||1);
+  b.vx += ix/(b.mass||1); b.vy += iy/(b.mass||1);
+  return true;
+}
+
+function resetBall(towards=1){ ball.x = CONFIG.width/2; ball.y = CONFIG.height/2; ball.radius = CONFIG.ballRadius; ball.vx = (towards===1? -1:1) * 120 * (Math.random()*0.5+0.6); ball.vy = rnd(-60,60); }
+function resetPlayers(){ players[0].x=100; players[0].y=CONFIG.height/2; players[1].x=CONFIG.width-100; players[1].y=CONFIG.height/2; players.forEach(p=>{p.vx=0;p.vy=0;p.speedMult=1;p.canMove=true;p.powerTimers={}});
+}
+
+// Score / Goal detection
+function checkGoal(){ const gHeight = 120; const gTop = (CONFIG.height-gHeight)/2; const gBottom = gTop+gHeight; // left goal
+  if(ball.x - ball.radius <= 0 && ball.y >= gTop && ball.y <= gBottom){ scores[1]++; scoreUpdate(); resetBall(2); }
+  if(ball.x + ball.radius >= CONFIG.width && ball.y >= gTop && ball.y <= gBottom){ scores[0]++; scoreUpdate(); resetBall(1); }
+}
+function scoreUpdate(){ document.getElementById('s1').textContent = scores[0]; document.getElementById('s2').textContent = scores[1]; if(scores[0]>=goalLimit||scores[1]>=goalLimit){ running=false; setTimeout(()=>alert('Partida terminada — Ganador: Jugador '+(scores[0]>=goalLimit? '1':'2')),50); }}
+
+// Powerup collection
+function checkPowerupPickup(){ const now = performance.now(); for(let i=powerups.length-1;i>=0;i--){const pu=powerups[i]; if(now>pu.expiresAt){ powerups.splice(i,1); continue;} // expired
+  // collision with players
+  for(let pid=0;pid<players.length;pid++){const p=players[pid]; if(dist(p.x,p.y,pu.x,pu.y) < p.radius + 10){ applyPowerup(pid,pu.type); powerups.splice(i,1); break; }} }
+}
+
+function applyPowerup(pid,type){ const p = players[pid]; const opp = players[1-pid]; const now = performance.now();
+  if(type==='speed'){
+    p.speedMult = 2.0; p.powerTimers['speed'] = now + 3500; activeEffects.push({player:pid,type:'Velocidad',until:now+3500});
+  }else if(type==='freeze'){
+    opp.canMove = false; opp.powerTimers['freeze'] = now + 2000; activeEffects.push({player:pid,type:'Congelar oponente',until:now+2000});
+  }else if(type==='bigball'){
+    ball.radius = CONFIG.ballRadius*2.0; ball.mass = 1.8; setTimeout(()=>{ ball.radius = CONFIG.ballRadius; ball.mass = 0.6 }, 4000); activeEffects.push({player:pid,type:'Ball+',until:now+4000});
+  }else if(type==='invincible'){
+    p.powerTimers['invincible'] = now + 3000; activeEffects.push({player:pid,type:'Invencible',until:now+3000});
+  }
+}
+
+// Update power timers
+function updatePowerTimers(now){ activeEffects = activeEffects.filter(e=>e.until>now);
+ players.forEach((p,idx)=>{
+  for(const key in p.powerTimers){ if(p.powerTimers[key] <= now){ // expire
+      if(key==='speed') p.speedMult = 1;
+      if(key==='freeze') p.canMove = true;
+      if(key==='invincible'){/* nothing extra here */}
+      delete p.powerTimers[key];
+  }}
+ });
+}
+
+// Ball friction and movement
+function updateBall(dt){ ball.x += ball.vx*dt; ball.y += ball.vy*dt; // walls bounce
+  const damp = 0.995; ball.vx *= damp; ball.vy *= damp;
+  if(ball.y - ball.radius < 0){ ball.y = ball.radius; ball.vy = Math.abs(ball.vy)*0.9; }
+  if(ball.y + ball.radius > CONFIG.height){ ball.y = CONFIG.height - ball.radius; ball.vy = -Math.abs(ball.vy)*0.9; }
+  // left/right walls (outside goal area) bounce
+  const gHeight = 120; const gTop = (CONFIG.height-gHeight)/2; const gBottom = gTop+gHeight;
+  if(ball.x - ball.radius < 0){ if(!(ball.y>=gTop && ball.y<=gBottom)){ ball.x = ball.radius; ball.vx = Math.abs(ball.vx)*0.9; }}
+  if(ball.x + ball.radius > CONFIG.width){ if(!(ball.y>=gTop && ball.y<=gBottom)){ ball.x = CONFIG.width-ball.radius; ball.vx = -Math.abs(ball.vx)*0.9; }}
+}
+
+// Player-ball collisions
+function handlePlayerBall(){ players.forEach((p,idx)=>{
+  // if player is invincible, don't be pushed by others but still collide normally with ball
+  const pl = {x:p.x,y:p.y,vx:p.vx,vy:p.vy,radius:p.radius,mass:1.5};
+  const bl = {x:ball.x,y:ball.y,vx:ball.vx,vy:ball.vy,radius:ball.radius,mass:ball.mass};
+  if(resolveCircleCollision(pl,bl)){
+    // writeback velocities and positions
+    ball.x = bl.x; ball.y = bl.y; ball.vx = bl.vx; ball.vy = bl.vy; // players' positions already altered in resolve
+    // add extra velocity from player movement
+    ball.vx += p.vx*0.25; ball.vy += p.vy*0.25;
+  }
+});
+}
+
+// Player-player collision
+function handlePlayerPlayer(){ const a = players[0], b = players[1]; const A = {x:a.x,y:a.y,vx:a.vx,vy:a.vy,radius:a.radius,mass:1.5}; const B = {x:b.x,y:b.y,vx:b.vx,vy:b.vy,radius:b.radius,mass:1.5}; if(resolveCircleCollision(A,B)){
+  // avoid pushing if invincible
+  if(a.powerTimers['invincible']){ b.x = B.x; b.y = B.y; b.vx = B.vx; b.vy = B.vy; } else if(b.powerTimers['invincible']){ a.x = A.x; a.y = A.y; a.vx = A.vx; a.vy = A.vy; } else { a.x = A.x; a.y = A.y; b.x = B.x; b.y = B.y; a.vx = A.vx; a.vy = A.vy; b.vx = B.vx; b.vy = B.vy; }
+ }
+}
+
+// --- RENDER ---
+function drawField(){ // grass
+  ctx.fillStyle = '#0fa84b'; ctx.fillRect(0,0,CONFIG.width,CONFIG.height);
+  // center line
+  ctx.strokeStyle = '#ffffff66'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(CONFIG.width/2,20); ctx.lineTo(CONFIG.width/2,CONFIG.height-20); ctx.stroke();
+  // center circle
+  ctx.beginPath(); ctx.arc(CONFIG.width/2, CONFIG.height/2, 64, 0, Math.PI*2); ctx.stroke();
+  // goals
+  const gH = 120; const gT = (CONFIG.height-gH)/2; ctx.fillStyle = '#022'; ctx.fillRect(-6,gT,12,gH); ctx.fillRect(CONFIG.width-6,gT,12,gH);
+}
+
+function draw(){ ctx.clearRect(0,0,CONFIG.width,CONFIG.height); drawField(); // powerups
+  powerups.forEach(pu=>{ ctx.save(); ctx.translate(pu.x,pu.y); ctx.globalAlpha = 0.95; ctx.fillStyle = pu.type==='speed'? '#ffd54f' : pu.type==='freeze'? '#74b9ff': pu.type==='bigball'? '#ff8a80':'#b39ddb'; ctx.beginPath(); ctx.rect(-12,-12,24,24); ctx.fill(); ctx.fillStyle='#0006'; ctx.fillRect(-12,6,24,6); ctx.restore(); });
+  // ball
+  ctx.beginPath(); ctx.fillStyle = '#fff'; ctx.arc(ball.x,ball.y,ball.radius,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='#0002'; ctx.stroke();
+  // players
+  players.forEach((p,idx)=>{ ctx.beginPath(); ctx.fillStyle = p.color; ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='#0004'; ctx.stroke(); // number
+    ctx.fillStyle='#fff'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(idx+1,p.x,p.y);
+  });
+  // UI active
+  const listEl = document.getElementById('activeList'); listEl.innerHTML=''; activeEffects.slice(0,6).forEach(e=>{ const d = document.createElement('div'); d.className='powerup'; d.textContent = `J${e.player+1}: ${e.type}`; listEl.appendChild(d); });
+}
+
+// --- MAIN LOOP ---
+function loop(t){ if(!lastTime) lastTime=t; const dt = Math.min(0.05,(t-lastTime)/1000); lastTime = t; if(running){ // update
+    // spawn attempts
+    if(Math.random()*1000 < (CONFIG.powerupSpawnInterval*dt)){ spawnPowerup(); }
+    players.forEach(p=>p.applyInput(dt));
+    updateBall(dt);
+    handlePlayerBall();
+    handlePlayerPlayer();
+    checkGoal();
+    checkPowerupPickup();
+    updatePowerTimers(performance.now());
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// --- UI hooks ---
+document.getElementById('btnRestart').addEventListener('click', ()=>{ scores=[0,0]; scoreUpdate(); resetPlayers(); resetBall(1); running=true; });
+document.getElementById('btnNew').addEventListener('click', ()=>{ scores=[0,0]; scoreUpdate(); resetPlayers(); resetBall( Math.random()<0.5?1:2 ); running=true; });
+
+// init
+resetPlayers(); resetBall( Math.random()<0.5?1:2 ); scoreUpdate();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Carabao Cup - Soccer Archive</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="page-hero">
+            <img src="pelota.png" alt="Soccer Logo" style="width:72px;height:72px;">
+            <div>
+                <h1>Carabao Cup</h1>
+                <p>Palmarés de la Copa de la Liga (Carabao Cup) — año a año. Fuente: Wikipedia.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Palmarés</h2>
+            <div class="table-wrap">
+                <table class="table--styled">
+                    <thead>
+                        <tr><th>Año</th><th>Campeón</th></tr>
+                    </thead>
+                    <tbody id="champions-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Equipos (logos)</h3>
+            <div id="logos-container" class="logos-grid"></div>
+        </div>
+
+        <div style="text-align:center;margin-top:18px;">
+            <a class="back-button" href="index.html">Volver al inicio</a>
+        </div>
+    </div>
+    <footer class="site-footer">Contacto: Tiago &lt;tiagomachuca2009@gmail.com&gt;</footer>
+    <script>
+        const WIKI_URL = 'https://es.wikipedia.org/wiki/Copa_de_la_Liga_de_Inglaterra';
+        const EMBED_CHAMPIONS = [];
+        const EMBED_PALMARES = [];
+
+        async function loadFromWikipedia(url){
+            try{
+                const res = await fetch(url);
+                if(!res.ok) throw new Error('fetch failed');
+                const text = await res.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(text, 'text/html');
+                const table = doc.querySelector('.wikitable');
+                if(!table) throw new Error('no table found');
+                const rows = Array.from(table.querySelectorAll('tr'));
+                const data = [];
+                rows.slice(1).forEach(tr=>{
+                    const cells = tr.querySelectorAll('td, th');
+                    if(cells.length>=2){
+                        const year = cells[0].innerText.trim();
+                        const champ = cells[1].innerText.trim();
+                        data.push({year, champ});
+                    }
+                });
+                return data;
+            }catch(e){
+                return null;
+            }
+        }
+
+        async function init(){
+            const wikiData = await loadFromWikipedia(WIKI_URL);
+            const champions = wikiData || EMBED_CHAMPIONS;
+            const logos = EMBED_PALMARES;
+            const tbody = document.getElementById('champions-body');
+            tbody.innerHTML = '';
+            champions.forEach(item=>{
+                const tr = document.createElement('tr');
+                const tdYear = document.createElement('td'); tdYear.textContent = item.year || item.Season || '';
+                const tdChamp = document.createElement('td'); tdChamp.textContent = item.champ || item['Campeones (Numero de titulo)'] || '';
+                tr.appendChild(tdYear); tr.appendChild(tdChamp);
+                tbody.appendChild(tr);
+            });
+            const logosContainer = document.getElementById('logos-container');
+            logosContainer.innerHTML = '';
+            logos.forEach(t=>{
+                const div = document.createElement('div'); div.className='logo-item';
+                const img = document.createElement('img'); img.src = t.logo || t.logoFile || '';
+                const span = document.createElement('span'); span.textContent = t.team || t.Equipo || '';
+                div.appendChild(img); div.appendChild(span); logosContainer.appendChild(div);
+            });
+        }
+        init();
+    </script>
+</body>
+</html>

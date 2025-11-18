@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tournaments Collector - Soccer Archive</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="container">
+    <div class="page-hero">
+        <img src="pelota.png" alt="logo" style="width:72px;height:72px;">
+        <div>
+            <h1>Collector de torneos</h1>
+            <p>Esta herramienta intenta extraer tablas de Wikipedia para crear archivos JSON con palmarés y logos.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Torneos</h2>
+        <p>Selecciona los torneos que quieres extraer y pulsa <strong>Extraer</strong>. Los datos se intentarán parsear desde la primera tabla <code>.wikitable</code> de la página.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <label><input type="checkbox" data-url="https://es.wikipedia.org/wiki/Community_Shield" data-key="community_shield"> Community Shield</label>
+            <label><input type="checkbox" data-url="https://es.wikipedia.org/wiki/Copa_de_la_Liga_de_Inglaterra" data-key="league_cup"> Copa de la Liga</label>
+            <label><input type="checkbox" data-url="https://es.wikipedia.org/wiki/FA_Cup" data-key="fa_cup"> FA Cup</label>
+            <label><input type="checkbox" data-url="https://es.wikipedia.org/wiki/Premier_League" data-key="premier"> Premier League</label>
+        </div>
+        <div style="margin-top:12px;">
+            <button id="extract-btn" style="padding:10px 14px;border-radius:8px;background:var(--green-2);color:white;border:0;cursor:pointer">Extraer</button>
+            <span id="status" style="margin-left:12px;color:var(--muted)"></span>
+        </div>
+
+        <div id="results" style="margin-top:14px"></div>
+    </div>
+
+    <div style="text-align:center;margin-top:18px;">
+        <a class="back-button" href="index.html">Volver al inicio</a>
+    </div>
+    </div>
+    <footer class="site-footer">Contacto: Tiago &lt;tiagomachuca2009@gmail.com&gt;</footer>
+
+<script>
+async function fetchHtml(url){
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('Network error');
+    return await res.text();
+}
+
+function tableToJson(table){
+    const rows = Array.from(table.querySelectorAll('tr'));
+    const headers = Array.from(rows[0].querySelectorAll('th,td')).map(h=>h.innerText.trim());
+    const data = rows.slice(1).map(r=>{
+        const cells = Array.from(r.querySelectorAll('td,th'));
+        const obj = {};
+        cells.forEach((c,i)=>{obj[headers[i]||i]=c.innerText.trim()});
+        return obj;
+    });
+    return data;
+}
+
+async function parsePage(url){
+    const text = await fetchHtml(url);
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(text,'text/html');
+    const table = doc.querySelector('.wikitable');
+    if(!table) throw new Error('No wiki table found');
+    return tableToJson(table);
+}
+
+function downloadJson(obj, filename){
+    const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+document.getElementById('extract-btn').addEventListener('click', async ()=>{
+    const status = document.getElementById('status');
+    const results = document.getElementById('results');
+    status.textContent = 'Extrayendo...'; results.innerHTML='';
+    const checks = Array.from(document.querySelectorAll('input[type=checkbox]:checked'));
+    for(const c of checks){
+        const url = c.dataset.url; const key = c.dataset.key;
+        try{
+            status.textContent = `Extrayendo ${key}...`;
+            const data = await parsePage(url);
+            const box = document.createElement('div'); box.className='card';
+            box.innerHTML = `<h3>${key}</h3><pre style="max-height:240px;overflow:auto;background:#f6f6f6;padding:8px;border-radius:6px">${JSON.stringify(data.slice(0,200),null,2)}</pre>`;
+            const dl = document.createElement('button'); dl.textContent='Descargar JSON'; dl.className='back-button'; dl.style.marginLeft='8px';
+            dl.addEventListener('click', ()=>downloadJson(data, key + '.json'));
+            box.appendChild(dl);
+            results.appendChild(box);
+        }catch(e){
+            const box = document.createElement('div'); box.className='card'; box.innerHTML=`<h3>${key}</h3><p style="color:#a00">Error: ${e.message}. Si abres el archivo localmente, el navegador puede bloquear la petición por CORS/file:// — sirve los archivos con un servidor local o usa el fallback embebido.</p>`;
+            results.appendChild(box);
+        }
+    }
+    status.textContent = 'Terminado';
+});
+</script>
+</body>
+</html>

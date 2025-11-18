@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todos los goles de Haaland | Temporada 22/23</title>
+  <style>
+    /* ---- ESTILOS GENERALES ---- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #101820, #050608);
+      color: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    header img {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #00aaff;
+      box-shadow: 0 0 25px #00aaff;
+      margin-bottom: 15px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      color: #00aaff;
+    }
+
+    header p {
+      font-size: 1rem;
+      color: #cfcfcf;
+      margin-top: 5px;
+    }
+
+    /* ---- GALERÍA DE VIDEOS ---- */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 25px;
+      padding: 40px;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .video-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .video-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 25px rgba(0, 170, 255, 0.5);
+    }
+
+    iframe {
+      width: 100%;
+      height: 200px;
+      border: none;
+    }
+
+    .video-info {
+      padding: 15px;
+      text-align: center;
+    }
+
+    .video-info h3 {
+      color: #00aaff;
+      margin-bottom: 5px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      font-size: 0.9rem;
+      color: #888;
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABECERA -->
+  <header>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/3/37/Erling_Haaland_2023_%28cropped%29.jpg" alt="Erling Haaland">
+    <h1>Todos los goles de Erling Haaland</h1>
+    <p>Temporada 2022/23 · 52 goles oficiales ⚽🔥</p>
+  </header>
+
+  <!-- GALERÍA DE VIDEOS -->
+  <section class="gallery">
+    <!-- Ejemplo 1 -->
+    <div class="video-card">
+      <iframe src="https://youtu.be/oiJSGo0-jig?si=Zdkn9r7_iqQaIJzd" allowfullscreen></iframe>
+      <div class="video-info">
+        <h3>Gol vs Manchester United</h3>
+        <p>Premier League · Octubre 2022</p>
+      </div>
+    </div>
+
+    <!-- Ejemplo 2 -->
+    <div class="video-card">
+      <iframe src="https://youtu.be/rIgFFb6JPrs?si=19DKLe2PxACqu0Uo" allowfullscreen></iframe>
+      <div class="video-info">
+        <h3>Gol vs Arsenal</h3>
+        <p>Premier League · Abril 2023</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © 2025 Fan Page creada por Tiago ⚽ | Inspirado en la temporada récord de Haaland
+  </footer>
+
+  <!-- ======================================================
+       🧾 GUÍA: CÓMO CARGAR TUS GOLES
+       ======================================================
+       1️⃣ Copiá una de las secciones .video-card (desde <div class="video-card"> hasta </div>).
+       2️⃣ Pegala debajo de las anteriores dentro del <section class="gallery">.
+       3️⃣ En el iframe, reemplazá el enlace de YouTube:
+           src="https://www.youtube.com/embed/ID_DEL_VIDEO"
+           🔹 Tip: El ID está después de "v=" en el link de YouTube.
+             Ejemplo: https://www.youtube.com/watch?v=abc123  →  ID: abc123
+       4️⃣ Cambiá el título <h3> y la descripción <p> por los datos del gol.
+       5️⃣ Guardá el archivo como "haaland-goles.html" y abrilo en tu navegador.
+
+       OPCIONAL:
+       - Si querés usar videos propios, reemplazá el iframe por:
+         <video src="videos/gol1.mp4" controls></video>
+       - Asegurate de tener tus clips en una carpeta llamada "videos" al lado del HTML.
+  ====================================================== -->
+</body>
+</html>

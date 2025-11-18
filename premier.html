@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Premier League - Soccer Archive</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="page-hero">
+            <img src="pelota.png" alt="Soccer Logo" style="width:72px;height:72px;">
+            <div>
+                <h1>Premier League</h1>
+                <p>Palmarés y campeones año a año.</p>
+            </div>
+        </div>
+
+        <div class="split">
+            <div class="card table-card" aria-labelledby="champions-title">
+                <h2 id="champions-title" style="margin:0 0 12px 0;">Palmarés de la Premier League</h2>
+                <div class="table-wrap">
+                    <table class="table--styled" aria-describedby="champions-title">
+                        <thead>
+                            <tr>
+                                <th>Año</th>
+                                <th>Campeón</th>
+                            </tr>
+                        </thead>
+                        <tbody id="champions-body">
+                            <!-- Se rellenará desde Premier League.json -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <aside class="card logos-card" aria-label="Palmarés por equipo">
+                <h3 style="margin:0 0 12px 0;color:#123;">Equipos (logos)</h3>
+                <div id="logos-container" class="logos-grid logos-list">
+                    <!-- Logos se cargarán dinámicamente -->
+                </div>
+            </aside>
+        </div>
+
+        <div style="text-align:center;margin-top:18px;">
+            <a class="back-button" href="index.html">Volver al inicio</a>
+        </div>
+    </div>
+    <footer class="site-footer">Contacto: Tiago &lt;tiagomachuca2009@gmail.com&gt;</footer>
+    <script>
+        // Embedded fallback data so the page works when opened via file://
+    const EMBED_CHAMPIONS = 
+[
+ {
+  "Season": "1888–89",
+  "Campeones (Numero de titulo)": "Preston North End (1)",
+  "Subcampeón": "Aston Villa ",
+  "Tercer puesto": "Wolverhampton Wanderers"
+ },
+ {
+  "Season": "1889–90",
+  "Campeones (Numero de titulo)": "Preston North End (2)",
+  "Subcampeón": "Everton ",
+  "Tercer puesto": "Blackburn Rovers"
+ },
+ {
+  "Season": "1890–91",
+  "Campeones (Numero de titulo)": "Everton (1)",
+  "Subcampeón": "Preston North End ",
+  "Tercer puesto": "Notts County"
+ },
+ {
+  "Season": "1891–92",
+  "Campeones (Numero de titulo)": "Sunderland (1)",
+  "Subcampeón": "Preston North End ",
+  "Tercer puesto": "Bolton Wanderers"
+ },
+ {
+  "Season": "1892–93",
+  "Campeones (Numero de titulo)": "Sunderland (2)",
+  "Subcampeón": "Preston North End ",
+  "Tercer puesto": "Everton"
+ },
+ {
+  "Season": "1893–94",
+  "Campeones (Numero de titulo)": "Aston Villa (1)",
+  "Subcampeón": "Sunderland ",
+  "Tercer puesto": "Derby County"
+ },
+ {
+  "Season": "1894–95",
+  "Campeones (Numero de titulo)": "Sunderland (3)",
+  "Subcampeón": "Everton",
+  "Tercer puesto": "Aston Villa"
+ },
+ {
+  "Season": "1895–96",
+  "Campeones (Numero de titulo)": "Aston Villa (2)",
+  "Subcampeón": "Derby County",
+  "Tercer puesto": "Everton"
+ },
+ {
+  "Season": "1896–97",
+  "Campeones (Numero de titulo)": "Aston Villa (3)",
+  "Subcampeón": "Sheffield United ",
+  "Tercer puesto": "Derby County"
+ },
+ {
+  "Season": "1897–98",
+  "Campeones (Numero de titulo)": "Sheffield United (1)",
+  "Subcampeón": "Sunderland ",
+  "Tercer puesto": "Wolverhampton Wanderers"
+ },
+ {
+  "Season": "1898–99",
+  "Campeones (Numero de titulo)": "Aston Villa (4)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Burnley"
+ },
+ {
+  "Season": "1899–00",
+  "Campeones (Numero de titulo)": "Aston Villa (5)",
+  "Subcampeón": "Sheffield United ",
+  "Tercer puesto": "Sunderland"
+ },
+ {
+  "Season": "1900–01",
+  "Campeones (Numero de titulo)": "Liverpool (1)",
+  "Subcampeón": "Sunderland ",
+  "Tercer puesto": "Notts County"
+ },
+ {
+  "Season": "1901–02",
+  "Campeones (Numero de titulo)": "Sunderland (4)",
+  "Subcampeón": "Everton ",
+  "Tercer puesto": "Newcastle United"
+ },
+ {
+  "Season": "1902–03",
+  "Campeones (Numero de titulo)": "Sheffield Wednesday (1)",
+  "Subcampeón": "Aston Villa ",
+  "Tercer puesto": "Sunderland"
+ },
+ {
+  "Season": "1903–04",
+  "Campeones (Numero de titulo)": "Sheffield Wednesday (2)",
+  "Subcampeón": "Manchester City ",
+  "Tercer puesto": "Everton"
+ },
+ {
+  "Season": "1904–05",
+  "Campeones (Numero de titulo)": "Newcastle United (1)",
+  "Subcampeón": "Everton ",
+  "Tercer puesto": "Manchester City"
+ },
+ {
+  "Season": "1905–06",
+  "Campeones (Numero de titulo)": "Liverpool (2)",
+  "Subcampeón": "Preston North End ",
+  "Tercer puesto": "The Wednesday"
+ },
+ {
+  "Season": "1906–07",
+  "Campeones (Numero de titulo)": "Newcastle United (2)",
+  "Subcampeón": "Bristol City ",
+  "Tercer puesto": "Everton"
+ },
+ {
+  "Season": "1907–08",
+  "Campeones (Numero de titulo)": "Manchester United (1)",
+  "Subcampeón": "Aston Villa ",
+  "Tercer puesto": "Manchester City"
+ },
+ {
+  "Season": "1908–09",
+  "Campeones (Numero de titulo)": "Newcastle United (3)",
+  "Subcampeón": "Everton ",
+  "Tercer puesto": "Sunderland"
+ },
+ {
+  "Season": "1909–10",
+  "Campeones (Numero de titulo)": "Aston Villa (6)",
+  "Subcampeón": "Liverpool",
+  "Tercer puesto": "Blackburn Rovers"
+ },
+ {
+  "Season": "1910–11",
+  "Campeones (Numero de titulo)": "Manchester United (2)",
+  "Subcampeón": "Aston Villa",
+  "Tercer puesto": "Sunderland"
+ },
+ {
+  "Season": "1911–12",
+  "Campeones (Numero de titulo)": "Blackburn Rovers (1)",
+  "Subcampeón": "Everton ",
+  "Tercer puesto": "Newcastle United"
+ },
+ {
+  "Season": "1912–13",
+  "Campeones (Numero de titulo)": "Sunderland (5)",
+  "Subcampeón": "Aston Villa ",
+  "Tercer puesto": "The Wednesday"
+ },
+ {
+  "Season": "1913–14",
+  "Campeones (Numero de titulo)": "Blackburn Rovers (2)",
+  "Subcampeón": "Aston Villa ",
+  "Tercer puesto": "Middlesbrough"
+ },
+ {
+  "Season": "1914–15",
+  "Campeones (Numero de titulo)": "Everton (2)",
+  "Subcampeón": "Oldham Athletic ",
+  "Tercer puesto": "Blackburn Rovers"
+ },
+ {
+  "Season": "1919–20",
+  "Campeones (Numero de titulo)": "West Bromwich Albion (1)",
+  "Subcampeón": "Burnley ",
+  "Tercer puesto": "Chelsea"
+ },
+ {
+  "Season": "1920–21",
+  "Campeones (Numero de titulo)": "Burnley (1)",
+  "Subcampeón": "Manchester City ",
+  "Tercer puesto": "Bolton Wanderers"
+ },
+ {
+  "Season": "1921–22",
+  "Campeones (Numero de titulo)": "Liverpool (3)",
+  "Subcampeón": "Tottenham Hotspur ",
+  "Tercer puesto": "Burnley"
+ },
+ {
+  "Season": "1922–23",
+  "Campeones (Numero de titulo)": "Liverpool (4)",
+  "Subcampeón": "Sunderland ",
+  "Tercer puesto": "Huddersfield Town"
+ },
+ {
+  "Season": "1923–24",
+  "Campeones (Numero de titulo)": "Huddersfield Town (1)",
+  "Subcampeón": "Cardiff City ",
+  "Tercer puesto": "Sunderland"
+ },
+ {
+  "Season": "1924–25",
+  "Campeones (Numero de titulo)": "Huddersfield Town (2)",
+  "Subcampeón": "West Bromwich Albion ",
+  "Tercer puesto": "Bolton Wanderers"
+ },
+ {
+  "Season": "1925–26",
+  "Campeones (Numero de titulo)": "Huddersfield Town (3)",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Sunderland"
+ },
+ {
+  "Season": "1926–27",
+  "Campeones (Numero de titulo)": "Newcastle United (4)",
+  "Subcampeón": "Huddersfield Town ",
+  "Tercer puesto": "Sunderland"
+ },
+ {
+  "Season": "1927–28",
+  "Campeones (Numero de titulo)": "Everton (3)",
+  "Subcampeón": "Huddersfield Town ",
+  "Tercer puesto": "Leicester City"
+ },
+ {
+  "Season": "1928–29",
+  "Campeones (Numero de titulo)": "Sheffield Wednesday (3)",
+  "Subcampeón": "Leicester City ",
+  "Tercer puesto": "Aston Villa"
+ },
+ {
+  "Season": "1929–30",
+  "Campeones (Numero de titulo)": "Sheffield Wednesday (4)",
+  "Subcampeón": "Derby County ",
+  "Tercer puesto": "Manchester City"
+ },
+ {
+  "Season": "1930–31",
+  "Campeones (Numero de titulo)": "Arsenal (1)",
+  "Subcampeón": "Aston Villa ",
+  "Tercer puesto": "Sheffield Wednesday"
+ },
+ {
+  "Season": "1931–32",
+  "Campeones (Numero de titulo)": "Everton (4)",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Sheffield Wednesday"
+ },
+ {
+  "Season": "1932–33",
+  "Campeones (Numero de titulo)": "Arsenal (2)",
+  "Subcampeón": "Aston Villa ",
+  "Tercer puesto": "Sheffield Wednesday"
+ },
+ {
+  "Season": "1933–34",
+  "Campeones (Numero de titulo)": "Arsenal (3)",
+  "Subcampeón": "Huddersfield Town ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "1934–35",
+  "Campeones (Numero de titulo)": "Arsenal (4)",
+  "Subcampeón": "Sunderland ",
+  "Tercer puesto": "Sheffield Wednesday"
+ },
+ {
+  "Season": "1935–36",
+  "Campeones (Numero de titulo)": "Sunderland (6)",
+  "Subcampeón": "Derby County ",
+  "Tercer puesto": "Huddersfield Town"
+ },
+ {
+  "Season": "1936–37",
+  "Campeones (Numero de titulo)": "Manchester City (1)",
+  "Subcampeón": "Charlton Athletic ",
+  "Tercer puesto": "Arsenal"
+ },
+ {
+  "Season": "1937–38",
+  "Campeones (Numero de titulo)": "Arsenal (5)",
+  "Subcampeón": "Wolverhampton Wanderers ",
+  "Tercer puesto": "Preston North End"
+ },
+ {
+  "Season": "1938–39",
+  "Campeones (Numero de titulo)": "Everton (5)",
+  "Subcampeón": "Wolverhampton Wanderers ",
+  "Tercer puesto": "Charlton Athletic"
+ },
+ {
+  "Season": "1946–47",
+  "Campeones (Numero de titulo)": "Liverpool (5)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Wolverhampton Wanderers"
+ },
+ {
+  "Season": "1947–48",
+  "Campeones (Numero de titulo)": "Arsenal (6)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Burnley"
+ },
+ {
+  "Season": "1948–49",
+  "Campeones (Numero de titulo)": "Portsmouth (1)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Derby County"
+ },
+ {
+  "Season": "1949–50",
+  "Campeones (Numero de titulo)": "Portsmouth (2)",
+  "Subcampeón": "Wolverhampton Wanderers ",
+  "Tercer puesto": "Sunderland"
+ },
+ {
+  "Season": "1950–51",
+  "Campeones (Numero de titulo)": "Tottenham Hotspur (1)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Blackpool"
+ },
+ {
+  "Season": "1951–52",
+  "Campeones (Numero de titulo)": "Manchester United (3)",
+  "Subcampeón": "Tottenham Hotspur ",
+  "Tercer puesto": "Arsenal"
+ },
+ {
+  "Season": "1952–53",
+  "Campeones (Numero de titulo)": "Arsenal (7)",
+  "Subcampeón": "Preston North End ",
+  "Tercer puesto": "Wolverhampton Wanderers"
+ },
+ {
+  "Season": "1953–54",
+  "Campeones (Numero de titulo)": "Wolverhampton Wanderers (1)",
+  "Subcampeón": "West Bromwich Albion ",
+  "Tercer puesto": "Huddersfield Town"
+ },
+ {
+  "Season": "1954–55",
+  "Campeones (Numero de titulo)": "Chelsea (1)",
+  "Subcampeón": "Wolverhampton Wanderers ",
+  "Tercer puesto": "Portsmouth"
+ },
+ {
+  "Season": "1955–56",
+  "Campeones (Numero de titulo)": "Manchester United (4)",
+  "Subcampeón": "Blackpool ",
+  "Tercer puesto": "Wolverhampton Wanderers"
+ },
+ {
+  "Season": "1956–57",
+  "Campeones (Numero de titulo)": "Manchester United (5)",
+  "Subcampeón": "Tottenham Hotspur ",
+  "Tercer puesto": "Preston North End"
+ },
+ {
+  "Season": "1957–58",
+  "Campeones (Numero de titulo)": "Wolverhampton Wanderers (2)",
+  "Subcampeón": "Preston North End ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "1958–59",
+  "Campeones (Numero de titulo)": "Wolverhampton Wanderers (3)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Arsenal"
+ },
+ {
+  "Season": "1959–60",
+  "Campeones (Numero de titulo)": "Burnley (2)",
+  "Subcampeón": "Wolverhampton Wanderers ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "1960–61",
+  "Campeones (Numero de titulo)": "Tottenham Hotspur[b] (2)",
+  "Subcampeón": "Sheffield Wednesday ",
+  "Tercer puesto": "Wolverhampton Wanderers"
+ },
+ {
+  "Season": "1961–62",
+  "Campeones (Numero de titulo)": "Ipswich Town (1)",
+  "Subcampeón": "Burnley ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "1962–63",
+  "Campeones (Numero de titulo)": "Everton (6)",
+  "Subcampeón": "Tottenham Hotspur ",
+  "Tercer puesto": "Burnley"
+ },
+ {
+  "Season": "1963–64",
+  "Campeones (Numero de titulo)": "Liverpool (6)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Everton"
+ },
+ {
+  "Season": "1964–65",
+  "Campeones (Numero de titulo)": "Manchester United (6)",
+  "Subcampeón": "Leeds United ",
+  "Tercer puesto": "Chelsea"
+ },
+ {
+  "Season": "1965–66",
+  "Campeones (Numero de titulo)": "Liverpool (7)",
+  "Subcampeón": "Leeds United ",
+  "Tercer puesto": "Burnley"
+ },
+ {
+  "Season": "1966–67",
+  "Campeones (Numero de titulo)": "Manchester United (7)",
+  "Subcampeón": "Nottingham Forest ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "1967–68",
+  "Campeones (Numero de titulo)": "Manchester City (2)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Liverpool"
+ },
+ {
+  "Season": "1968–69",
+  "Campeones (Numero de titulo)": "Leeds United (1)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Everton"
+ },
+ {
+  "Season": "1969–70",
+  "Campeones (Numero de titulo)": "Everton (7)",
+  "Subcampeón": "Leeds United ",
+  "Tercer puesto": "Chelsea"
+ },
+ {
+  "Season": "1970–71",
+  "Campeones (Numero de titulo)": "Arsenal (8) ",
+  "Subcampeón": "Leeds United ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "1971–72",
+  "Campeones (Numero de titulo)": "Derby County (1)",
+  "Subcampeón": "Leeds United ",
+  "Tercer puesto": "Liverpool"
+ },
+ {
+  "Season": "1972–73",
+  "Campeones (Numero de titulo)": "Liverpool (8)",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Leeds United"
+ },
+ {
+  "Season": "1973–74",
+  "Campeones (Numero de titulo)": "Leeds United (2)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Derby County"
+ },
+ {
+  "Season": "1974–75",
+  "Campeones (Numero de titulo)": "Derby County (2)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Ipswich Town"
+ },
+ {
+  "Season": "1975–76",
+  "Campeones (Numero de titulo)": "Liverpool (9)",
+  "Subcampeón": "Queens Park Rangers ",
+  "Tercer puesto": "Manchester United"
+ },
+ {
+  "Season": "1976–77",
+  "Campeones (Numero de titulo)": "Liverpool (10) ",
+  "Subcampeón": "Manchester City ",
+  "Tercer puesto": "Ipswich Town"
+ },
+ {
+  "Season": "1977–78",
+  "Campeones (Numero de titulo)": "Nottingham Forest (1)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Everton"
+ },
+ {
+  "Season": "1978–79",
+  "Campeones (Numero de titulo)": "Liverpool (11)",
+  "Subcampeón": "Nottingham Forest ",
+  "Tercer puesto": "West Bromwich Albion"
+ },
+ {
+  "Season": "1979–80",
+  "Campeones (Numero de titulo)": "Liverpool (12)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Ipswich Town"
+ },
+ {
+  "Season": "1980–81",
+  "Campeones (Numero de titulo)": "Aston Villa (7)",
+  "Subcampeón": "Ipswich Town ",
+  "Tercer puesto": "Arsenal"
+ },
+ {
+  "Season": "1981–82",
+  "Campeones (Numero de titulo)": "Liverpool (13)",
+  "Subcampeón": "Ipswich Town ",
+  "Tercer puesto": "Manchester United"
+ },
+ {
+  "Season": "1982–83",
+  "Campeones (Numero de titulo)": "Liverpool (14)",
+  "Subcampeón": "Watford ",
+  "Tercer puesto": "Manchester United"
+ },
+ {
+  "Season": "1983–84",
+  "Campeones (Numero de titulo)": "Liverpool (15) ",
+  "Subcampeón": "Southampton ",
+  "Tercer puesto": "Nottingham Forest"
+ },
+ {
+  "Season": "1984–85",
+  "Campeones (Numero de titulo)": "Everton (8)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "1985–86",
+  "Campeones (Numero de titulo)": "Liverpool (16)",
+  "Subcampeón": "Everton ",
+  "Tercer puesto": "West Ham United"
+ },
+ {
+  "Season": "1986–87",
+  "Campeones (Numero de titulo)": "Everton (9)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "1987–88",
+  "Campeones (Numero de titulo)": "Liverpool (17)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Nottingham Forest"
+ },
+ {
+  "Season": "1988–89",
+  "Campeones (Numero de titulo)": "Arsenal (9)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Nottingham Forest"
+ },
+ {
+  "Season": "1989–90",
+  "Campeones (Numero de titulo)": "Liverpool (18)",
+  "Subcampeón": "Aston Villa ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "1990–91",
+  "Campeones (Numero de titulo)": "Arsenal (10)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Crystal Palace"
+ },
+ {
+  "Season": "1991–92",
+  "Campeones (Numero de titulo)": "Leeds United (3)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Sheffield Wednesday"
+ },
+ {
+  "Season": "1992–93",
+  "Campeones (Numero de titulo)": "Manchester United (8)",
+  "Subcampeón": "Aston Villa ",
+  "Tercer puesto": "Norwich City"
+ },
+ {
+  "Season": "1993–94",
+  "Campeones (Numero de titulo)": "Manchester United (9) ",
+  "Subcampeón": "Blackburn Rovers ",
+  "Tercer puesto": "Newcastle United"
+ },
+ {
+  "Season": "1994–95",
+  "Campeones (Numero de titulo)": "Blackburn Rovers (3)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Nottingham Forest"
+ },
+ {
+  "Season": "1995–96",
+  "Campeones (Numero de titulo)": "Manchester United (10) ",
+  "Subcampeón": "Newcastle United ",
+  "Tercer puesto": "Liverpool"
+ },
+ {
+  "Season": "1996–97",
+  "Campeones (Numero de titulo)": "Manchester United (11)",
+  "Subcampeón": "Newcastle United ",
+  "Tercer puesto": "Arsenal"
+ },
+ {
+  "Season": "1997–98",
+  "Campeones (Numero de titulo)": "Arsenal (11) ",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Liverpool"
+ },
+ {
+  "Season": "1998–99",
+  "Campeones (Numero de titulo)": "Manchester United (12) ",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Chelsea"
+ },
+ {
+  "Season": "1999–00",
+  "Campeones (Numero de titulo)": "Manchester United (13)",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Leeds United"
+ },
+ {
+  "Season": "2000–01",
+  "Campeones (Numero de titulo)": "Manchester United (14)",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Liverpool"
+ },
+ {
+  "Season": "2001–02",
+  "Campeones (Numero de titulo)": "Arsenal (12) ",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Manchester United"
+ },
+ {
+  "Season": "2002–03",
+  "Campeones (Numero de titulo)": "Manchester United (15)",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Newcastle United"
+ },
+ {
+  "Season": "2003–04",
+  "Campeones (Numero de titulo)": "Arsenal (13)",
+  "Subcampeón": "Chelsea ",
+  "Tercer puesto": "Manchester United"
+ },
+ {
+  "Season": "2004–05",
+  "Campeones (Numero de titulo)": "Chelsea (2)",
+  "Subcampeón": "Arsenal",
+  "Tercer puesto": "Manchester United"
+ },
+ {
+  "Season": "2005–06",
+  "Campeones (Numero de titulo)": "Chelsea (3)",
+  "Subcampeón": "Manchester United",
+  "Tercer puesto": "Liverpool"
+ },
+ {
+  "Season": "2006–07",
+  "Campeones (Numero de titulo)": "Manchester United (16)",
+  "Subcampeón": "Chelsea ",
+  "Tercer puesto": "Liverpool"
+ },
+ {
+  "Season": "2007–08",
+  "Campeones (Numero de titulo)": "Manchester United (17) ",
+  "Subcampeón": "Chelsea ",
+  "Tercer puesto": "Arsenal"
+ },
+ {
+  "Season": "2008–09",
+  "Campeones (Numero de titulo)": "Manchester United (18)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Chelsea"
+ },
+ {
+  "Season": "2009–10",
+  "Campeones (Numero de titulo)": "Chelsea (4) ",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Arsenal"
+ },
+ {
+  "Season": "2010–11",
+  "Campeones (Numero de titulo)": "Manchester United (19)",
+  "Subcampeón": "Chelsea",
+  "Tercer puesto": "Manchester City"
+ },
+ {
+  "Season": "2011–12",
+  "Campeones (Numero de titulo)": "Manchester City (3)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Arsenal"
+ },
+ {
+  "Season": "2012–13",
+  "Campeones (Numero de titulo)": "Manchester United (20)",
+  "Subcampeón": "Manchester City ",
+  "Tercer puesto": "Chelsea"
+ },
+ {
+  "Season": "2013–14",
+  "Campeones (Numero de titulo)": "Manchester City (4)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Chelsea"
+ },
+ {
+  "Season": "2014–15",
+  "Campeones (Numero de titulo)": "Chelsea (5)",
+  "Subcampeón": "Manchester City ",
+  "Tercer puesto": "Arsenal"
+ },
+ {
+  "Season": "2015–16",
+  "Campeones (Numero de titulo)": "Leicester City (1)",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "2016–17",
+  "Campeones (Numero de titulo)": "Chelsea (6)",
+  "Subcampeón": "Tottenham Hotspur ",
+  "Tercer puesto": "Manchester City"
+ },
+ {
+  "Season": "2017–18",
+  "Campeones (Numero de titulo)": "Manchester City (5)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Tottenham Hotspur"
+ },
+ {
+  "Season": "2018–19",
+  "Campeones (Numero de titulo)": "Manchester City (6) ",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Chelsea"
+ },
+ {
+  "Season": "2019–20",
+  "Campeones (Numero de titulo)": "Liverpool (19)",
+  "Subcampeón": "Manchester City ",
+  "Tercer puesto": "Manchester United"
+ },
+ {
+  "Season": "2020–21",
+  "Campeones (Numero de titulo)": "Manchester City (7)",
+  "Subcampeón": "Manchester United ",
+  "Tercer puesto": "Liverpool"
+ },
+ {
+  "Season": "2021–22",
+  "Campeones (Numero de titulo)": "Manchester City (8)",
+  "Subcampeón": "Liverpool ",
+  "Tercer puesto": "Chelsea"
+ },
+ {
+  "Season": "2022–23",
+  "Campeones (Numero de titulo)": "Manchester City  (9) ",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Manchester United"
+ },
+ {
+  "Season": "2023–24",
+  "Campeones (Numero de titulo)": "Manchester City (10)",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Liverpool"
+ },
+ {
+  "Season": "2024–25",
+  "Campeones (Numero de titulo)": "Liverpool (20)",
+  "Subcampeón": "Arsenal ",
+  "Tercer puesto": "Manchester City"
+ }
+]
+
+        const EMBED_PALMARES = 
+[
+  {
+  "Equipos": "Manchester United",
+  "Títulos": 20,
+  "logo": "ManUnited.png"
+  },
+  {
+  "Equipos": "Liverpool",
+  "Títulos": 20,
+  "logo": "liverpool.png"
+  },
+  {
+  "Equipos": "Arsenal",
+  "Títulos": 13,
+  "logo": "arsenal.png"
+  },
+  {
+  "Equipos": "Manchester City",
+  "Títulos": 10,
+  "logo": "mancity.png"
+  },
+  {
+  "Equipos": "Everton",
+  "Títulos": 9,
+  "logo": "everton.png"
+  },
+  {
+  "Equipos": "Aston Villa",
+  "Títulos": 7,
+  "logo": "astonvilla.png"
+  },
+  {
+  "Equipos": "Chelsea",
+  "Títulos": 6,
+  "logo": "chelsea.png"
+  },
+  {
+  "Equipos": "Sunderland",
+  "Títulos": 6,
+  "logo": "sunderland.png"
+  },
+  {
+  "Equipos": "Sheffield Wed",
+  "Títulos": 4,
+  "logo": "shellfieldwednesday.png"
+  },
+  {
+  "Equipos": "Newcastle United",
+  "Títulos": 4,
+  "logo": "newcastle.png"
+  },
+  {
+  "Equipos": "Wolves",
+  "Títulos": 3,
+  "logo": "wolverhampton.png"
+  },
+  {
+  "Equipos": "Blackburn Rovers",
+  "Títulos": 3,
+  "logo": "blackburnrovers.png"
+  },
+  {
+  "Equipos": "Leeds United",
+  "Títulos": 3,
+  "logo": "leedsunited.png"
+  },
+  {
+  "Equipos": "Huddersfield",
+  "Títulos": 3,
+  "logo": "huddersfield.png"
+  },
+  {
+  "Equipos": "Derby",
+  "Títulos": 2,
+  "logo": "derbycounty.png"
+  },
+  {
+  "Equipos": "Burnley",
+  "Títulos": 2,
+  "logo": "burnley.png"
+  },
+  {
+  "Equipos": "Portsmouth",
+  "Títulos": 2,
+  "logo": "portsmouth.png"
+  },
+  {
+  "Equipos": "Preston",
+  "Títulos": 2,
+  "logo": "preston.png"
+  },
+  {
+  "Equipos": "Tottenham",
+  "Títulos": 2,
+  "logo": "ttotenham.png"
+  },
+  {
+  "Equipos": "West Brom",
+  "Títulos": 1,
+  "logo": "westbrom.png"
+  },
+  {
+  "Equipos": "Ipswich",
+  "Títulos": 1,
+  "logo": "ipswich.png"
+  },
+  {
+  "Equipos": "Sheffield Utd",
+  "Títulos": 1,
+  "logo": "sheffieldunited.png"
+  },
+  {
+  "Equipos": "Leicester City",
+  "Títulos": 1,
+  "logo": "leicestercity.png"
+  },
+  {
+  "Equipos": "Nottingham Forest",
+  "Títulos": 1,
+  "logo": "nottinham forest.png"
+  }
+]
+
+        async function loadPremierData() {
+            let champions = null;
+            let palmares = null;
+            try {
+                const championsUrl = encodeURI('TORNEOS - PALMARES/INGLATERRA/Premier League/Premier League.json');
+                const palmaresUrl = encodeURI('TORNEOS - PALMARES/INGLATERRA/Premier League/Palmares.json');
+
+                const championsResp = await fetch(championsUrl);
+                if (!championsResp.ok) throw new Error('Error fetching champions: ' + championsResp.status);
+                champions = await championsResp.json();
+
+                const palmaresResp = await fetch(palmaresUrl);
+                if (!palmaresResp.ok) throw new Error('Error fetching palmares: ' + palmaresResp.status);
+                palmares = await palmaresResp.json();
+            } catch (err) {
+                console.warn('Fetch falló, usando datos embebidos. Error:', err.message);
+                champions = EMBED_CHAMPIONS;
+                palmares = EMBED_PALMARES;
+            }
+
+            try {
+                const tbody = document.getElementById('champions-body');
+                tbody.innerHTML = '';
+                const recent = Array.isArray(champions) ? champions.slice().reverse() : [];
+                if (recent.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="2" style="padding:8px;border:1px solid #eee;">No hay datos de temporadas en el JSON.</td></tr>';
+                }
+                recent.forEach(item => {
+                    const tr = document.createElement('tr');
+                    const yearTd = document.createElement('td');
+                    yearTd.style.padding = '8px'; yearTd.style.border = '1px solid #eee';
+                    yearTd.textContent = item.Season || '';
+                    const champTd = document.createElement('td');
+                    champTd.style.padding = '8px'; champTd.style.border = '1px solid #eee';
+                    let champName = item['Campeones (Numero de titulo)'] || item.Campeones || '';
+                    champName = champName.replace(/\s*\([^\)]*\)/g, '').trim();
+                    champTd.textContent = champName;
+                    tr.appendChild(yearTd);
+                    tr.appendChild(champTd);
+                    tbody.appendChild(tr);
+                });
+
+                // Mostrar palmarés total (Títulos) ordenado por Títulos desc
+                const logosContainer = document.getElementById('logos-container');
+                logosContainer.innerHTML = '';
+                // defensive: ensure palmares is an array
+                const teams = Array.isArray(palmares) ? palmares.slice() : [];
+                teams.sort((a,b) => (b.Títulos||0) - (a.Títulos||0));
+                const fileMap = {
+                    'Manchester United':'ManUnited.png',
+                    'Manchester City':'mancity.png',
+                    'Arsenal':'arsenal.png',
+                    'Liverpool':'liverpool.png',
+                    'Chelsea':'chelsea.png',
+                    'Tottenham':'ttotenham.png',
+                    'Wolves':'wolverhampton.png',
+                    'West Brom':'westbrom.png',
+                    'Leeds United':'leedsunited.png',
+                    'Leicester City':'leicestercity.png'
+                };
+
+                teams.forEach(team => {
+                    const item = document.createElement('div');
+                    item.className = 'logo-item';
+
+                    const img = document.createElement('img');
+                    const filename = team.logo || fileMap[team.Equipos] || (String(team.Equipos||'').toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9]/g,'') + '.png');
+                    img.src = 'TORNEOS - PALMARES/INGLATERRA/Premier League/LOGOS DE EQUIPOS/' + filename;
+                    img.alt = team.Equipos || '';
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = (team.Equipos || '');
+                    // badge for titles
+                    const badge = document.createElement('span');
+                    badge.className = 'title-badge';
+                    badge.textContent = (team.Títulos||0);
+
+                    item.appendChild(img);
+                    item.appendChild(nameSpan);
+                    item.appendChild(badge);
+                    logosContainer.appendChild(item);
+                });
+            } catch (err) {
+                console.error('Error procesando datos:', err);
+            }
+        }
+        loadPremierData();
+    </script>
+</body>
+</html>
